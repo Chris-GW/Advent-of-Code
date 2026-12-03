@@ -28,8 +28,8 @@
       <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
       <maven.compiler.target>25</maven.compiler.target>
       <maven.compiler.source>25</maven.compiler.source>
-      <commons-lang3.version>3.20.0</commons-lang3.version>
-      <junit-jupiter.version>5.14.1</junit-jupiter.version>
+      <commons-lang3.version>3.22.0</commons-lang3.version>
+      <junit-jupiter.version>5.14.5</junit-jupiter.version>
     </properties>
 
     <dependencies>
