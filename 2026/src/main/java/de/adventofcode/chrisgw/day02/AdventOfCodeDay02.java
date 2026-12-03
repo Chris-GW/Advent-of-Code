@@ -4,8 +4,9 @@ import de.adventofcode.chrisgw.AdventOfCodePuzzleSolver;
 
 import java.time.Year;
 import java.util.ArrayList;
-import java.util.Iterator;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.IntStream;
 
 
 /**
@@ -20,15 +21,12 @@ public class AdventOfCodeDay02 extends AdventOfCodePuzzleSolver {
 
     @Override
     public Integer solveFirstPart() {
-        String program = getInputLines().getFirst();
-        int[][] distanceMatrix = buildWaypointDistanceMatrix();
-
-        int totalDistance = 0;
+        List<WaypointColor> waypointProgram = parseWaypointProgram();
         WaypointColor currentWaypoint = WaypointColor.RED;
-        for (int i = 0; i < program.length(); i++) {
-            WaypointColor nextWaypoint = WaypointColor.fromColorCode(program.charAt(i));
-            int distance = distanceMatrix[currentWaypoint.ordinal()][nextWaypoint.ordinal()];
-            totalDistance += distance;
+        int totalDistance = 0;
+
+        for (WaypointColor nextWaypoint : waypointProgram) {
+            totalDistance += currentWaypoint.distanceTo(nextWaypoint);
             currentWaypoint = nextWaypoint;
         }
         return totalDistance;
@@ -37,71 +35,33 @@ public class AdventOfCodeDay02 extends AdventOfCodePuzzleSolver {
 
     @Override
     public Integer solveSecondPart() {
-        String programStr = getInputLines().getFirst();
-        List<WaypointColor> waypointProgram = new ArrayList<>(programStr.length());
-        for (int i = 0; i < programStr.length(); i++) {
-            var waypointColor = WaypointColor.fromColorCode(programStr.charAt(i));
-            waypointProgram.add(waypointColor);
-        }
-        int[][] distanceMatrix = buildWaypointDistanceMatrix();
-
-        int totalDistance = 0;
+        List<WaypointColor> waypointProgram = new ArrayList<>(parseWaypointProgram());
         WaypointColor currentWaypoint = WaypointColor.RED;
-        while (!waypointProgram.isEmpty()) {
-            int[] distanceFromCurrent = distanceMatrix[currentWaypoint.ordinal()];
-            WaypointColor nextWaypoint = findFurthestWaypoint(distanceFromCurrent, waypointProgram);
-            waypointProgram.remove(nextWaypoint);
+        int totalDistance = 0;
 
-            int distance = distanceFromCurrent[nextWaypoint.ordinal()];
-            totalDistance += distance;
+        while (!waypointProgram.isEmpty()) {
+            WaypointColor nextWaypoint = findFurthestWaypoint(waypointProgram, currentWaypoint);
+            totalDistance += currentWaypoint.distanceTo(nextWaypoint);
             currentWaypoint = nextWaypoint;
+            waypointProgram.remove(nextWaypoint);
         }
         return totalDistance;
     }
 
 
-    private WaypointColor findFurthestWaypoint(int[] distanceFromCurrent, List<WaypointColor> waypointProgram) {
+    private List<WaypointColor> parseWaypointProgram() {
+        String programStr = getInputLines().getFirst();
+        return IntStream.range(0, programStr.length())
+                .mapToObj(i -> WaypointColor.fromColorCode(programStr.charAt(i)))
+                .toList();
+    }
+
+
+    private WaypointColor findFurthestWaypoint(List<WaypointColor> waypointProgram, WaypointColor from) {
         return waypointProgram.stream()
                 .distinct()
-                .max((o1, o2) -> {
-                    int distance1 = distanceFromCurrent[o1.ordinal()];
-                    int distance2 = distanceFromCurrent[o2.ordinal()];
-                    return Integer.compare(distance1, distance2);
-                })
+                .max(Comparator.comparingInt(from::distanceTo))
                 .orElseThrow();
-    }
-
-
-    private static int[][] buildWaypointDistanceMatrix() {
-        int size = WaypointColor.values().length;
-        int[][] distanceMatrix = new int[size][size];
-        for (int from = 0; from < size; from++) {
-            for (int to = 0; to < distanceMatrix[from].length; to++) {
-                int rotatedIndex = to - from - 1 + size;
-                distanceMatrix[from][to] = rotatedIndex % size + 1;
-            }
-        }
-        return distanceMatrix;
-    }
-
-
-    private Iterator<Character> parseRobotProgram(String program) {
-        return new Iterator<>() {
-
-            private int index = 0;
-
-            @Override
-            public boolean hasNext() {
-                return true;
-            }
-
-            @Override
-            public Character next() {
-                char nextWaypointColor = program.charAt(index);
-                index = (index + 1) % program.length();
-                return nextWaypointColor;
-            }
-        };
     }
 
 }

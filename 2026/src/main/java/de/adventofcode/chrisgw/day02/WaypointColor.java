@@ -1,5 +1,6 @@
 package de.adventofcode.chrisgw.day02;
 
+
 public enum WaypointColor {
 
     RED('r'),
@@ -29,6 +30,15 @@ public enum WaypointColor {
 
     public char getColorCode() {
         return colorCode;
+    }
+
+
+    public int distanceTo(WaypointColor toWaypoint) {
+        int from = this.ordinal();
+        int to = toWaypoint.ordinal();
+        int size = WaypointColor.values().length;
+        int rotatedIndex = to - from - 1 + size;
+        return rotatedIndex % size + 1;
     }
 
 
