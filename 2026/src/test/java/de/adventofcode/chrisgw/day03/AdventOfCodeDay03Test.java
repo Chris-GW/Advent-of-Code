@@ -10,6 +10,7 @@ import java.util.stream.Stream;
 
 import static de.adventofcode.chrisgw.TestUtils.readAllLinesOfClassPathResource;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 
 class AdventOfCodeDay03Test {
@@ -21,6 +22,30 @@ class AdventOfCodeDay03Test {
         int result = new AdventOfCodeDay03(input).solveFirstPart();
         assertEquals(expectedResult, result, "firstPart example");
     }
+
+    @Test
+    void solveAocPuzzle_firstPart_myPuzzleInput() {
+        List<String> inputLines = readAllLinesOfClassPathResource("/puzzleInputDay03.txt");
+        int result = new AdventOfCodeDay03(inputLines).solveFirstPart();
+        assertEquals(285, result, "firstPart myPuzzleInput");
+    }
+
+
+    @ParameterizedTest
+    @MethodSource("secondPartTestCases")
+    void solveAocPuzzle_secondPart_example(int expectedResult, List<String> input) {
+        int result = new AdventOfCodeDay03(input).solveSecondPart();
+        assertEquals(expectedResult, result, "secondPart example");
+    }
+
+    @Test
+    void solveAocPuzzle_secondPart_myPuzzleInput() {
+        List<String> inputLines = readAllLinesOfClassPathResource("/puzzleInputDay03.txt");
+        int result = new AdventOfCodeDay03(inputLines).solveSecondPart();
+        assertNotEquals(796, result, "secondPart myPuzzleInput too low");
+        assertEquals(912, result, "secondPart myPuzzleInput");
+    }
+
 
     static Stream<Arguments> firstPartTestCases() {
         return Stream.of(
@@ -92,25 +117,70 @@ class AdventOfCodeDay03Test {
         );
     }
 
-    @Test
-    void solveAocPuzzle_firstPart_myPuzzleInput() {
-        List<String> inputLines = readAllLinesOfClassPathResource("/puzzleInputDay03.txt");
-        int result = new AdventOfCodeDay03(inputLines).solveFirstPart();
-        assertEquals(285, result, "firstPart myPuzzleInput");
-    }
 
-
-    @Test
-    void solveAocPuzzle_secondPart_example() {
-        int result = new AdventOfCodeDay03(List.of()).solveSecondPart();
-        assertEquals(1, result, "secondPart example");
-    }
-
-    @Test
-    void solveAocPuzzle_secondPart_myPuzzleInput() {
-        List<String> inputLines = readAllLinesOfClassPathResource("/puzzleInputDay03.txt");
-        int result = new AdventOfCodeDay03(inputLines).solveSecondPart();
-        assertEquals(1, result, "secondPart myPuzzleInput");
+    static Stream<Arguments> secondPartTestCases() {
+        return Stream.of(
+                // For example, these maps each contain one square:
+                Arguments.of(1, List.of(
+                        "#...#",
+                        ".....",
+                        ".....",
+                        ".....",
+                        "#...#")),
+                Arguments.of(1, List.of(
+                        ".#...",
+                        "....#",
+                        ".....",
+                        "#....",
+                        "...#.")),
+                Arguments.of(1, List.of(
+                        "..#..",
+                        ".....",
+                        "#...#",
+                        ".....",
+                        "..#..")),
+                Arguments.of(1, List.of(
+                        "....#..",
+                        ".......",
+                        "#......",
+                        ".......",
+                        "......#",
+                        ".......",
+                        "..#....")),
+                // These maps each contain 6 squares (four small squares, a medium square, and a large square):
+                Arguments.of(6, List.of(
+                        "#..#..#",
+                        ".......",
+                        ".......",
+                        "#..#..#",
+                        ".......",
+                        ".......",
+                        "#..#..#")),
+                Arguments.of(6, List.of(
+                        "..#....",
+                        "....#..",
+                        ".#....#",
+                        "...#...",
+                        "#....#.",
+                        "..#....",
+                        "....#..")),
+                // This map contains 5 squares:
+                Arguments.of(5, List.of(
+                        "#.###",
+                        ".##.#",
+                        "##.##",
+                        ".#.#.",
+                        ".##.#")),
+                // This map contains 196 squares:
+                Arguments.of(196, List.of(
+                        "#######",
+                        "#######",
+                        "#######",
+                        "#######",
+                        "#######",
+                        "#######",
+                        "#######"))
+        );
     }
 
 }
