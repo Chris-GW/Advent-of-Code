@@ -23,7 +23,7 @@ public enum WaypointColor {
                 return waypointColor;
             }
         }
-        return null;
+        throw new IllegalArgumentException("Invalid color code: " + colorCode);
     }
 
 

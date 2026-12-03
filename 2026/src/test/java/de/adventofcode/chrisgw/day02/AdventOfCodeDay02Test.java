@@ -35,15 +35,22 @@ class AdventOfCodeDay02Test {
 
     @Test
     void solveAocPuzzle_secondPart_example() {
-        int result = new AdventOfCodeDay02(List.of("obbvb")).solveSecondPart();
-        assertEquals(1, result, "secondPart example");
+        Map<String, Integer> testCases = Map.of(
+                "rybryb", 32,
+                "vrvbvg", 33,
+                "groovyyoyo", 55,
+                "roygbvroygbvroygbv", 103);
+        testCases.forEach((input, expectedResult) -> {
+            int result = new AdventOfCodeDay02(List.of(input)).solveSecondPart();
+            assertEquals(expectedResult, result, "firstPart example");
+        });
     }
 
     @Test
     void solveAocPuzzle_secondPart_myPuzzleInput() {
         List<String> inputLines = readAllLinesOfClassPathResource("/puzzleInputDay02.txt");
         int result = new AdventOfCodeDay02(inputLines).solveSecondPart();
-        assertEquals(1, result, "secondPart myPuzzleInput");
+        assertEquals(6109, result, "secondPart myPuzzleInput");
     }
 
 }

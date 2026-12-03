@@ -3,6 +3,7 @@ package de.adventofcode.chrisgw.day02;
 import de.adventofcode.chrisgw.AdventOfCodePuzzleSolver;
 
 import java.time.Year;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
@@ -19,11 +20,11 @@ public class AdventOfCodeDay02 extends AdventOfCodePuzzleSolver {
 
     @Override
     public Integer solveFirstPart() {
+        String program = getInputLines().getFirst();
         int[][] distanceMatrix = buildWaypointDistanceMatrix();
 
-        String program = getInputLines().getFirst();
-        WaypointColor currentWaypoint = WaypointColor.RED;
         int totalDistance = 0;
+        WaypointColor currentWaypoint = WaypointColor.RED;
         for (int i = 0; i < program.length(); i++) {
             WaypointColor nextWaypoint = WaypointColor.fromColorCode(program.charAt(i));
             int distance = distanceMatrix[currentWaypoint.ordinal()][nextWaypoint.ordinal()];
@@ -32,6 +33,44 @@ public class AdventOfCodeDay02 extends AdventOfCodePuzzleSolver {
         }
         return totalDistance;
     }
+
+
+    @Override
+    public Integer solveSecondPart() {
+        String programStr = getInputLines().getFirst();
+        List<WaypointColor> waypointProgram = new ArrayList<>(programStr.length());
+        for (int i = 0; i < programStr.length(); i++) {
+            var waypointColor = WaypointColor.fromColorCode(programStr.charAt(i));
+            waypointProgram.add(waypointColor);
+        }
+        int[][] distanceMatrix = buildWaypointDistanceMatrix();
+
+        int totalDistance = 0;
+        WaypointColor currentWaypoint = WaypointColor.RED;
+        while (!waypointProgram.isEmpty()) {
+            int[] distanceFromCurrent = distanceMatrix[currentWaypoint.ordinal()];
+            WaypointColor nextWaypoint = findFurthestWaypoint(distanceFromCurrent, waypointProgram);
+            waypointProgram.remove(nextWaypoint);
+
+            int distance = distanceFromCurrent[nextWaypoint.ordinal()];
+            totalDistance += distance;
+            currentWaypoint = nextWaypoint;
+        }
+        return totalDistance;
+    }
+
+
+    private WaypointColor findFurthestWaypoint(int[] distanceFromCurrent, List<WaypointColor> waypointProgram) {
+        return waypointProgram.stream()
+                .distinct()
+                .max((o1, o2) -> {
+                    int distance1 = distanceFromCurrent[o1.ordinal()];
+                    int distance2 = distanceFromCurrent[o2.ordinal()];
+                    return Integer.compare(distance1, distance2);
+                })
+                .orElseThrow();
+    }
+
 
     private static int[][] buildWaypointDistanceMatrix() {
         int size = WaypointColor.values().length;
@@ -43,13 +82,6 @@ public class AdventOfCodeDay02 extends AdventOfCodePuzzleSolver {
             }
         }
         return distanceMatrix;
-    }
-
-
-    @Override
-    public Integer solveSecondPart() {
-        // TODO solveSecondPart
-        return 0;
     }
 
 
