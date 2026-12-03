@@ -3,6 +3,7 @@ package de.adventofcode.chrisgw.day01;
 import de.adventofcode.chrisgw.AdventOfCodePuzzleSolver;
 
 import java.time.Year;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -22,10 +23,7 @@ public class AdventOfCodeDay01 extends AdventOfCodePuzzleSolver {
 
     @Override
     public Integer solveFirstPart() {
-        Map<Integer, Long> idCounts = inputLines()
-                .mapToInt(Integer::parseInt)
-                .boxed()
-                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+        Map<Integer, Long> idCounts = countOccurrencesById();
         return idCounts.entrySet()
                 .stream()
                 .sorted((a, b) -> Long.compare(b.getValue(), a.getValue()))
@@ -38,8 +36,22 @@ public class AdventOfCodeDay01 extends AdventOfCodePuzzleSolver {
 
     @Override
     public Integer solveSecondPart() {
-        // TODO solveSecondPart
-        return 0;
+        Map<Integer, Long> idCounts = countOccurrencesById();
+        return idCounts.entrySet()
+                .stream()
+                .sorted(Comparator.comparingLong(Entry::getValue))
+                .limit(3)
+                .mapToInt(Entry::getKey)
+                .reduce((left, right) -> left * right)
+                .orElse(0);
+    }
+
+
+    private Map<Integer, Long> countOccurrencesById() {
+        return inputLines()
+                .mapToInt(Integer::parseInt)
+                .boxed()
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
     }
 
 }
