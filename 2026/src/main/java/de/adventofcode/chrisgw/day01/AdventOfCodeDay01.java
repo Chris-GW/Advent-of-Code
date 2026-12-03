@@ -23,25 +23,23 @@ public class AdventOfCodeDay01 extends AdventOfCodePuzzleSolver {
 
     @Override
     public Integer solveFirstPart() {
-        Map<Integer, Long> idCounts = countOccurrencesById();
-        return idCounts.entrySet()
-                .stream()
-                .sorted((a, b) -> Long.compare(b.getValue(), a.getValue()))
-                .limit(3)
-                .mapToInt(Entry::getKey)
-                .reduce((left, right) -> left * right)
-                .orElse(0);
+        return solve((a, b) -> Long.compare(b.getValue(), a.getValue()));
     }
 
 
     @Override
     public Integer solveSecondPart() {
-        Map<Integer, Long> idCounts = countOccurrencesById();
-        return idCounts.entrySet()
+        return solve(Comparator.comparingLong(Entry::getValue));
+    }
+
+
+    private int solve(Comparator<Map.Entry<Integer, Long>> comparator) {
+        return countOccurrencesById()
+                .entrySet()
                 .stream()
-                .sorted(Comparator.comparingLong(Entry::getValue))
+                .sorted(comparator)
                 .limit(3)
-                .mapToInt(Entry::getKey)
+                .mapToInt(Map.Entry::getKey)
                 .reduce((left, right) -> left * right)
                 .orElse(0);
     }
